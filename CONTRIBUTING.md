@@ -36,3 +36,17 @@ orca plugin validate . --json
 Commit the generated `editor/bundle.js` alongside changes to the editor sources.
 Check both [Markdown](examples/demo.md) and [standalone PlantUML](examples/library.puml)
 in Orca before submitting a change.
+
+## Release from GitHub Actions
+
+CI rebuilds the editor with Bun 1.0.25 and TypeScript 5.9.3 on every pull
+request and push to main. It compares the result with the committed bundle,
+runs the tests and validates the plugin with Orca 1.4.316.
+
+1. Update the version in `orca-plugin.json` and merge the change into main.
+2. Open **Actions → CI → Run workflow**, select main and enter the manifest
+   version without the leading `v`.
+3. After verification, the workflow creates a new tag and GitHub Release
+   with generated notes. Existing tags are left untouched.
+4. Check the [Orca listing](https://orca.dev/plugins/web-steel/plantuml-for-orca)
+   after the directory indexes the tag.
