@@ -77,7 +77,9 @@ button:disabled { opacity:.45 }
   background:color-mix(in srgb,currentColor 10%,transparent);
 }
 summary { cursor:pointer; width:fit-content }
-.canvas,.error { padding:18px; text-align:center; overflow:auto }
+.setup { font-size:14px; background:#8881 }
+.setup button { display:block; margin:12px auto 0; padding:6px 14px; font-weight:600; color:var(--orca-text-link,var(--link)) }
+.canvas,.error,.setup { padding:18px; text-align:center; overflow:auto }
 .canvas:has(img) { background:white; touch-action:pan-x pan-y }
 img { display:block; margin:auto; max-width:100% }
 .error { background:#ed87351c }

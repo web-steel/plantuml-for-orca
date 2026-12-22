@@ -36,3 +36,30 @@ test('renders bundled libraries in sandbox mode', async () => {
   assert.ok(result.image, result.error)
   assert.match(Buffer.from(result.image.split(',')[1], 'base64').toString(), /Library/)
 })
+
+test('installation is opt-in, shares downloads and discards corrupt files', async t => {
+  const { mkdtemp, copyFile, readdir, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { execFileSync } = await import('node:child_process')
+  const dir = await mkdtemp(join(tmpdir(), 'plantuml-install-'))
+  t.after(() => rm(dir, {recursive:true, force:true}))
+  await copyFile(new URL('./worker.mjs', import.meta.url), join(dir, 'worker.mjs'))
+  execFileSync(process.execPath, ['--input-type=module', '-e', `
+    import assert from 'node:assert/strict'
+    import { render, installPlantUML } from './worker.mjs'
+    let requests = 0
+    globalThis.fetch = async () => {
+      requests++
+      return new Response('invalid jar')
+    }
+    assert.deepEqual(await render('A -> B'), {needsInstall:true})
+    assert.equal(requests, 0)
+    const first = installPlantUML()
+    assert.equal(installPlantUML(), first)
+    assert.match((await first).error, /checksum/)
+    assert.equal(requests, 1)
+    assert.deepEqual(await render('A -> B'), {needsInstall:true})
+  `], { cwd:dir, env:{...process.env, HOME:dir, USERPROFILE:dir, PLANTUML_JAR:''} })
+  assert.ok(!(await readdir(dir)).includes('.plantuml-for-orca'))
+})

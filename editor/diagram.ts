@@ -43,6 +43,34 @@ function gestures(canvas: HTMLElement, signal: AbortSignal, apply: (factor:numbe
 
 // Serialize Java work so opening a long document cannot spawn dozens of JVMs.
 let queue = Promise.resolve()
+const waiting = new Map<HTMLElement, () => void>()
+let installing = false
+
+function showSetup(canvas: HTMLElement, retry: () => void, error?: string) {
+  waiting.set(canvas, retry)
+  canvas.className = 'setup'
+  canvas.textContent = error || 'Download PlantUML MIT 1.2026.2 from GitHub for local rendering. Requires Java 17+ and Graphviz.'
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = installing ? 'Installing…' : error ? 'Retry installation' : 'Install PlantUML'
+  button.disabled = installing
+  button.onclick = async () => {
+    if (installing) return
+    installing = true
+    waiting.forEach((refresh, panel) => showSetup(panel, refresh))
+    let failure: string | undefined
+    try {
+      const result = await orca.plugin.request('installPlantUML', null, {timeoutMs: 75000}) as
+        {ok: true} | {error: string}
+      if ('error' in result) failure = result.error
+    } catch {
+      failure = 'Could not install PlantUML. Check your connection or configure PLANTUML_JAR.'
+    }
+    installing = false
+    waiting.forEach((refresh, panel) => failure ? showSetup(panel, refresh, failure) : refresh())
+  }
+  canvas.append(button)
+}
 export const DiagramCode = CodeBlock.extend({
   addNodeView() {
     return ({node, editor, getPos}) => {
@@ -125,6 +153,7 @@ export const DiagramCode = CodeBlock.extend({
       let scale = 1
 
       function schedule(delay: number) {
+        waiting.delete(canvas)
         renderedImage = undefined
         saveButton.disabled = true
         saveError.hidden = true
@@ -140,7 +169,9 @@ export const DiagramCode = CodeBlock.extend({
             buttons.forEach(b => b.disabled = true)
             try {
               const result = await orca.plugin.request('render', source, {signal, timeoutMs: 25000}) as
-                {image: string} | {error: string}
+                {image: string} | {error: string} | {needsInstall: true}
+              if (signal.aborted) return
+              if ('needsInstall' in result) return showSetup(canvas, () => schedule(0))
               if ('error' in result) throw new Error(result.error)
               const image = new Image()
               image.alt = 'PlantUML diagram'
@@ -194,7 +225,7 @@ export const DiagramCode = CodeBlock.extend({
         },
         stopEvent: e => e.target instanceof Element && !!e.target.closest('button,summary,.canvas'),
         ignoreMutation: m => m.type !== 'selection' && !contentDOM.contains(m.target),
-        destroy() { clearTimeout(timer); controller.abort() },
+        destroy() { waiting.delete(canvas); clearTimeout(timer); controller.abort() },
       }
     }
   },

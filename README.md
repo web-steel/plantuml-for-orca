@@ -17,15 +17,20 @@
 ## Install
 
 1. Use **Orca Desktop 1.4.248 or later** with isolated frames enabled. Install **Java 17+** and [Graphviz](https://graphviz.org/download/) on the machine running Orca. Check that `java -version` and `dot -V` work there.
-2. Download a [PlantUML JAR](https://plantuml.com/download). Set `PLANTUML_JAR` to its absolute path in the environment that launches Orca, then restart Orca. The JAR is a separate download.
-3. Install from GitHub with the Orca CLI. Review the requested access and run the approval command printed by Orca.
+2. Install from GitHub with the Orca CLI. Review the requested access and run the approval command printed by Orca.
 
 ```sh
 orca plugin install web-steel/plantuml-for-orca
 ```
 
+3. Open a diagram in the PlantUML editor and click **Install PlantUML**. The plugin downloads PlantUML MIT 1.2026.2 from GitHub once, verifies its SHA-256 checksum and renders the diagrams in the current document. No restart is required.
+
 <details>
-<summary>macOS example for launching Orca from Finder or the Dock</summary>
+<summary>Offline installation or a custom JAR</summary>
+
+Set `PLANTUML_JAR` to the absolute path of a trusted [PlantUML JAR](https://plantuml.com/download) in the environment that launches Orca. This setting takes priority over the managed download. Restart Orca after changing it.
+
+On macOS, if you launch Orca from Finder or the Dock, use the following commands.
 
 Save the downloaded file as `~/Tools/plantuml.jar`. Run these commands, then quit and reopen Orca.
 
@@ -74,7 +79,9 @@ For `.puml`, `.plantuml` or unfenced Markdown, include `@startuml` and `@enduml`
 ## Privacy
 
 Orca runs the [local worker](worker.mjs) with **trusted-worker** access under your user account.
-It sends diagram text to Java over standard input and receives SVG in memory.
+Only clicking **Install PlantUML** or retrying installation requests the JAR from GitHub. The request contains no document content. The plugin stores it at `~/.plantuml-for-orca/plantuml-mit-1.2026.2.jar` on the host. Delete this file to remove the managed installation.
+
+The worker sends diagram text to Java over standard input and receives SVG in memory.
 Rendering uses the [PlantUML sandbox](https://plantuml.com/security). Diagram text stays on the host.
 Bundled includes such as `!include <C4/C4_Container>` work offline. External includes are blocked.
 
@@ -83,6 +90,7 @@ Bundled includes such as `!include <C4/C4_Container>` work offline. External inc
 | Symptom | What to check |
 | --- | --- |
 | PlantUML is missing from the editor switcher | Check the file extension, plugin status and isolated frames in Orca Desktop. |
+| Installation fails | Check access to GitHub Releases and write access to your home directory, then retry or configure a local JAR. |
 | The worker cannot find the JAR | Check the absolute path and restart Orca with `PLANTUML_JAR` set in its environment. |
 | A diagram fails to render | Check **Source** for syntax errors. Use one diagram per block, outside lists and quotes. Check Java and Graphviz on the host. |
 

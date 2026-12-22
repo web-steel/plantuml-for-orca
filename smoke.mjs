@@ -164,5 +164,24 @@ replace(source)
 assert.equal($('.tiptap').getAttribute('contenteditable'),'false')
 assert.ok($('button[aria-label=Bold]').disabled)
 assert.ok($('button[aria-label="Delete diagram"]').disabled)
+const beforeInstall = edits.length
+let attempts = 0
+const setupImage = await render('A -> B: Hello')
+assert.ok(setupImage.image)
+orca.plugin.request = async method => {
+  if (method === 'installPlantUML') return ++attempts === 1 ? {error:'Download failed'} : {ok:true}
+  return attempts === 2 ? setupImage : {needsInstall:true}
+}
+replace(source + '\n~~~plantuml\nA -> B: Hello\n~~~\n')
+for (let i=0; i<100 && all('.setup button').length<2; i++) await tick(20)
+assert.equal(all('.setup button').length,2)
+assert.equal(attempts,0)
+$('.setup button').click()
+await tick(10)
+assert.match($('.setup').textContent,/Download failed/)
+$('.setup button').click()
+for (let i=0; i<100 && all('.canvas img').length<2; i++) await tick(20)
+assert.equal(all('.canvas img').length,2)
+assert.equal(edits.length,beforeInstall)
 $('.tiptap').editor.destroy()
 console.log('Visual editor smoke test passed')
