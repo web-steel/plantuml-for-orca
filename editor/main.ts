@@ -8,11 +8,11 @@ document.body.style.cssText =
 function display(text: string) {
   const items = blocks(text)
   const heading = document.createElement('h2')
-  heading.textContent = items.length ? 'PlantUML · ' + items.length : 'Блоки PlantUML не найдены'
+  heading.textContent = items.length ? 'PlantUML · ' + items.length : 'No PlantUML blocks found'
   document.body.replaceChildren(heading)
   for (const item of items) {
     const title = document.createElement('strong')
-    title.textContent = 'Строка ' + item.line + (item.closed ? '' : ' · Блок не закрыт')
+    title.textContent = 'Line ' + item.line + (item.closed ? '' : ' · Unclosed block')
     const source = document.createElement('pre')
     source.style.cssText = 'overflow:auto;padding:16px;border:1px solid #8886;border-radius:6px'
     source.textContent = item.source
