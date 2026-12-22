@@ -8,8 +8,12 @@ const path = [process.env.PATH, '/opt/homebrew/bin', '/usr/local/bin'].filter(Bo
 export async function render(input, signal) {
   if (typeof input !== 'string' || !input.trim()) return { error: 'Empty diagram.' }
   if (Buffer.byteLength(input) > 128 * 1024) return { error: 'Diagram exceeds 128 KiB.' }
-  if (/^\s*!(?:include|import|theme\b.*\bfrom\b)/im.test(input))
-    return { error: 'External resources and includes are disabled.' }
+  // Angle-bracket paths refer to the standard library packaged in the JAR.
+  for (const line of input.split(/\r\n?|\n/)) {
+    if (/^\s*!(?:include|import|theme\b.*\bfrom\b)/i.test(line) &&
+        !/^\s*!include\s+<[a-z0-9_-]+(?:\/[a-z0-9_-]+)*>\s*$/i.test(line))
+      return { error: 'Only bundled PlantUML libraries can be included.' }
+  }
 
   const source = input.trim()
   const wrapped = /^@startuml\b/i.test(source)

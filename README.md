@@ -31,7 +31,8 @@ Try [the Markdown demo](examples/demo.md) or [a standalone diagram](examples/lib
   work outside code fences in Markdown.
 - Use one diagram per block. Multiple blocks render sequentially.
   Each block has a 128 KiB input limit, a 20 second timeout and a 4 MiB
-  output limit. Page breaks, includes and nested Markdown fences inside
+  output limit. Bundled libraries such as
+  `!include <C4/C4_Container>` work offline. Page breaks, external includes and fences inside
   lists or blockquotes are unsupported.
 
 ## Privacy and execution

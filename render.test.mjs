@@ -19,9 +19,20 @@ test('reports invalid syntax', async () => {
   assert.match((await render('invalid nonsense?!')).error, /syntax/i)
 })
 
-test('rejects includes, oversized input and multiple diagrams', async () => {
+test('rejects external includes, oversized input and multiple diagrams', async () => {
   for (const source of ['!includeurl https://example.invalid/file', '!include file.txt',
+    '!include <../file>', '!include <https://example.invalid>', '!include <lib> extra',
     'x'.repeat(131073), '@startuml\n@enduml\n@startuml\n@enduml']) {
     assert.ok((await render(source)).error)
   }
+})
+
+test('renders bundled libraries in sandbox mode', async () => {
+  const result = await render([
+    '!include <C4/C4_Container>',
+    '!include <cloudinsight/postgresql>',
+    'ContainerDb(db, "Library", "PostgreSQL", "Books", $sprite="postgresql")',
+  ].join('\n'))
+  assert.ok(result.image, result.error)
+  assert.match(Buffer.from(result.image.split(',')[1], 'base64').toString(), /Library/)
 })

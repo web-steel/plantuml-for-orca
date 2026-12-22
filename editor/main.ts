@@ -19,7 +19,23 @@ function prose(lines: string[]) {
   if (!lines.length) return
   const section = document.createElement('section')
   section.innerHTML = markdown.render(lines.join('\n'))
-  page.append(section)
+  section.querySelectorAll('li').forEach(li => {
+    const first = li.firstElementChild
+    const node = first?.tagName === 'P' && (first === li.firstChild || !li.firstChild?.textContent?.trim())
+      ? first.firstChild : li.firstChild
+    if (!(node instanceof Text)) return
+    const task = /^\s*\[([ xX])\]\s+/.exec(node.data)
+    if (!task) return
+    node.deleteData(0, task[0].length)
+    const checkbox = document.createElement('input')
+    checkbox.type = 'checkbox'
+    checkbox.checked = task[1] !== ' '
+    checkbox.disabled = true
+    li.classList.add('task')
+    li.classList.toggle('done', checkbox.checked)
+    li.prepend(checkbox)
+  })
+  page.append(...Array.from(section.childNodes))
 }
 
 function diagram(item: Block) {
