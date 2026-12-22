@@ -3,7 +3,12 @@
   "id": "plantuml",
   "name": "PlantUML for Orca",
   "version": "0.2.0",
-  "description": "Edit Markdown visually with inline PlantUML diagrams and standalone diagrams locally.",
+  "description": "Edit Markdown with inline PlantUML diagrams, render diagrams locally and export SVG files.",
+  "homepage": "https://github.com/web-steel/plantuml-for-orca",
+  "cover": {
+    "path": "assets/editor.png",
+    "alt": "A book reservation sequence diagram and pickup checklist in the visual Markdown editor"
+  },
   "engines": {
     "orca": ">=1.4.248"
   },
