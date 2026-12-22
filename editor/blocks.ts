@@ -1,5 +1,6 @@
 export interface Block {
   line: number
+  end: number
   source: string
   closed: boolean
 }
@@ -21,6 +22,7 @@ export function blocks(text: string): Block[] {
     if (fence && !/^(?:plantuml|puml)(?:\s|$)/i.test(fence[2])) continue
     result.push({
       line: start + 1,
+      end: Math.min(i + 1, lines.length),
       source: lines.slice(fence ? start + 1 : start, fence ? i : i + 1).join('\n'),
       closed: i < lines.length,
     })

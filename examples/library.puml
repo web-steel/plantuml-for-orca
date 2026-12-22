@@ -1,0 +1,6 @@
+@startuml
+title Library services
+[Reader portal] --> [Catalog] : Search
+[Reader portal] --> [Reservations] : Reserve
+[Reservations] --> [Catalog] : Check availability
+@enduml
