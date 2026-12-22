@@ -18,16 +18,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.0.25
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -40,12 +40,14 @@ jobs:
           curl -fsSL --retry 3 https://github.com/plantuml/plantuml/releases/download/v1.2026.2/plantuml-mit-1.2026.2.jar -o plantuml.jar
           echo '397fe169dd408b0f039e8b7be2a12c2d52d35a3399802921b8c84f29cf39e45a  plantuml.jar' | sha256sum -c -
           echo "PLANTUML_JAR=$PWD/plantuml.jar" >> "$GITHUB_ENV"
-          curl -fsSL --retry 3 https://github.com/stablyai/orca/releases/download/v1.4.316/orca-runtime-linux-x64 -o orca-runtime
-          echo '9bcc6932a079265507c54f4f11de4eb3453484bab7323292504740da65e3c199  orca-runtime' | sha256sum -c -
-          chmod +x orca-runtime
+          curl -fsSL --retry 3 https://github.com/stablyai/orca/releases/download/v1.4.316/orca-linux.AppImage -o orca.AppImage
+          echo 'e7263e7290d5887feeefba1b11810c69dedbef8a4d83120debac7f0b305cd911  orca.AppImage' | sha256sum -c -
+          chmod +x orca.AppImage
+          ./orca.AppImage --appimage-extract "resources/*" > /dev/null
+          echo "ORCA_APP_RESOURCES_PATH=$PWD/squashfs-root/resources" >> "$GITHUB_ENV"
       - name: Build, test and validate
         run: |
-          orca_cli() { "$RUNNER_TEMP/orca-runtime" --orca-internal-child cli "$@"; }
+          orca_cli() { node "$ORCA_APP_RESOURCES_PATH/app.asar.unpacked/out/cli/index.js" "$@"; }
           orca_cli plugin types . --json
           npm run build
           git diff --exit-code --stat -- editor/bundle.js
@@ -60,7 +62,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Publish the checked commit
