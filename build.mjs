@@ -15,6 +15,9 @@ try {
     copyFileSync(file,join(dir,file))
   }
   mkdirSync(join(dir,'editor'))
+  for (const file of ['orca-plugin.json', 'editor/index.html']) {
+    copyFileSync(file,join(dir,file))
+  }
   for (const file of ['main','diagram','toolbar','blocks','document','navigation','styles']) {
     copyFileSync('editor/'+file+'.ts',join(dir,'editor',file+'.ts'))
   }
