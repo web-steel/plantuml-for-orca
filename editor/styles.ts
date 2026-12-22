@@ -67,8 +67,11 @@ button { font:inherit; color:inherit; background:none; border:1px solid var(--li
   min-width:30px; border-radius:5px; cursor:pointer }
 button:hover { background:#8883 }
 button:disabled { opacity:.45 }
-.diagram .delete-diagram { display:inline-grid; place-items:center; min-height:24px; padding:2px 6px }
-.diagram .delete-diagram svg { width:16px; height:16px }
+.diagram :is(.save-diagram,.delete-diagram):not([hidden]) {
+  display:inline-grid; place-items:center; min-height:24px; padding:2px 6px;
+}
+.diagram :is(.save-diagram,.delete-diagram) svg { width:16px; height:16px }
+.diagram .save-error { padding:8px 14px; color:var(--orca-destructive,#d54d4d) }
 .diagram .delete-diagram:not(:disabled):is(:hover,:focus-visible) {
   color:var(--orca-destructive,#d54d4d); border-color:currentColor;
   background:color-mix(in srgb,currentColor 10%,transparent);

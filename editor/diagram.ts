@@ -58,9 +58,15 @@ export const DiagramCode = CodeBlock.extend({
       dom.innerHTML = `
         <header contenteditable="false">
           <strong>PlantUML</strong><span></span>
-          <button disabled aria-label="Zoom out">−</button>
-          <button disabled aria-label="Fit diagram">Fit</button>
-          <button disabled aria-label="Zoom in">+</button>
+          <button disabled data-zoom aria-label="Zoom out">−</button>
+          <button disabled data-zoom aria-label="Fit diagram">Fit</button>
+          <button disabled data-zoom aria-label="Zoom in">+</button>
+          <button type="button" class="save-diagram" disabled aria-label="Save SVG" title="Save SVG">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+            </svg>
+          </button>
           <button type="button" class="delete-diagram" aria-label="Delete diagram" title="Delete diagram">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -68,12 +74,36 @@ export const DiagramCode = CodeBlock.extend({
             </svg>
           </button>
         </header>
+        <div class="save-error" contenteditable="false" role="alert" hidden></div>
         <div class="canvas" contenteditable="false" role="status">Waiting…</div>
         <details><summary contenteditable="false">Source</summary></details>`
       const details = dom.querySelector('details')!
       details.append(pre)
       const canvas = dom.querySelector<HTMLElement>('.canvas')!
-      const buttons = dom.querySelectorAll<HTMLButtonElement>('button:not(.delete-diagram)')
+      const buttons = dom.querySelectorAll<HTMLButtonElement>('button[data-zoom]')
+      const saveButton = dom.querySelector<HTMLButtonElement>('.save-diagram')!
+      const saveError = dom.querySelector<HTMLElement>('.save-error')!
+      const files = orca.files
+      saveButton.hidden = !files || !orca.host.has('files.saveAs')
+      let renderedImage: string | undefined
+      let saving = false
+      saveButton.onclick = async () => {
+        if (!files || !renderedImage || saving) return
+        saving = true
+        saveButton.disabled = true
+        saveError.hidden = true
+        try {
+          const bytes = atob(renderedImage.slice(renderedImage.indexOf(',') + 1))
+          const svg = new TextDecoder().decode(Uint8Array.from(bytes, char => char.charCodeAt(0)))
+          await files.saveAs({suggestedName:'diagram.svg', mimeType:'image/svg+xml', data:svg})
+        } catch {
+          saveError.textContent = 'Could not save the SVG. Try again.'
+          saveError.hidden = false
+        } finally {
+          saving = false
+          saveButton.disabled = !renderedImage
+        }
+      }
       const deleteButton = dom.querySelector<HTMLButtonElement>('.delete-diagram')!
       deleteButton.disabled = !editor.isEditable
       deleteButton.onmousedown = event => event.preventDefault()
@@ -95,6 +125,9 @@ export const DiagramCode = CodeBlock.extend({
       let scale = 1
 
       function schedule(delay: number) {
+        renderedImage = undefined
+        saveButton.disabled = true
+        saveError.hidden = true
         clearTimeout(timer)
         controller.abort()
         controller = new AbortController()
@@ -115,6 +148,8 @@ export const DiagramCode = CodeBlock.extend({
               await image.decode()
               if (signal.aborted) return
               canvas.replaceChildren(image)
+              renderedImage = result.image
+              saveButton.disabled = saving
               buttons.forEach(b => b.disabled = false)
               const zoom = (next: number, point?: Point) => {
                 const before = image.getBoundingClientRect()

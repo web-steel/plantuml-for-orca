@@ -11,6 +11,7 @@ Click a contents link to jump to a heading. Use **Source** under a diagram to
 edit its definition. Pinch over a diagram on a trackpad or touchscreen, use
 Ctrl+scroll, or press **−** and **+** to zoom from 25% to 500%. Click the
 percentage to reset. Ordinary scrolling still moves the document.
+Use **Save SVG** in the diagram header to export the rendered diagram.
 Save with Orca's usual shortcut. Read-only documents remain read-only.
 
 This is a custom editor. It does not expose Orca's native review tools, slash

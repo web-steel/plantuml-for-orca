@@ -19,9 +19,11 @@ HTMLElement.prototype.scrollIntoView=function(){jumps.push(this)}
 Image.prototype.decode=async function(){assert.match(atob(this.src.split(',')[1]),/<svg /)}
 let replace
 const edits=[]
+const savedFiles=[]
 const source='# Example\n\n[Jump](#section)\n\n## Section\n\nSome text\n\n- [ ] Check\n\n~~~plantuml\nA -> B: Hello\n~~~\n'
 const session={value:source,readOnly:false,onReplace:f=>replace=f,change:s=>edits.push(s)}
 globalThis.orca={document:{session:async()=>session},host:{has:()=>true,call:async()=>({cssFontFamily:'Test',fontSize:16,fontWeight:'400',lineHeight:24})},on(){},plugin:{request:(_,src,{signal})=>render(src,signal)}}
+orca.files = {saveAs:async file => { savedFiles.push(file); return {status:'cancelled'} }}
 await import(new URL(script.getAttribute('src'),entry).href)
 const $=s=>document.querySelector(s)
 const all=s=>Array.from(document.querySelectorAll(s))
@@ -58,6 +60,8 @@ $('.tiptap').editor.commands.setTextSelection(6)
 $('button[aria-label="Insert PlantUML diagram"]').click()
 assert.match(edits.at(-1),/plantuml\n@startuml/)
 assert.equal(all('figure').length,1)
+const save = $('button[aria-label="Save SVG"]')
+assert.ok(save.disabled)
 for(let i=0;i<100 && !$('figure img');i++)await tick(100)
 assert.ok($('figure img'))
 assert.equal($('output').textContent,'Diagrams 1/1')
@@ -69,6 +73,13 @@ assert.equal(wheel(-40,false),true)
 assert.equal(fit.textContent,'Fit')
 assert.equal(wheel(-100*Math.log(1.5)),false)
 assert.equal(fit.textContent,'150%')
+save.click()
+await tick(0)
+assert.equal(savedFiles.length,1)
+assert.equal(savedFiles[0].suggestedName,'diagram.svg')
+assert.equal(savedFiles[0].mimeType,'image/svg+xml')
+assert.equal(savedFiles[0].data,new TextDecoder().decode(Buffer.from($('figure img').src.split(',')[1],'base64')))
+assert.equal(save.disabled,false)
 wheel(-500)
 assert.equal(fit.textContent,'500%')
 wheel(500)
