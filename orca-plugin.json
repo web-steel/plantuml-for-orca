@@ -1,6 +1,8 @@
 {
   "manifestVersion": 2,
   "id": "plantuml",
+  "publisher": "web-steel",
+  "license": "MIT",
   "name": "PlantUML for Orca",
   "version": "0.2.0",
   "description": "Edit Markdown with inline PlantUML diagrams, render diagrams locally and export SVG files.",

@@ -90,4 +90,10 @@ Blocks render sequentially. Each has a 128 KiB input limit, a 4 MiB SVG limit an
 
 Structural edits can normalize whitespace, HTML and reference definitions. Use Orca's **Source** view when exact syntax matters. The custom editor displays image alt text and keeps external links inactive. Native review tools, the slash menu and the attachment picker are available separately in Orca.
 
-[Build and test locally](CONTRIBUTING.md) · [Third-party licenses](editor/LICENSES.txt) · [Report an issue](https://github.com/web-steel/plantuml-for-orca/issues)
+[Build and test locally](CONTRIBUTING.md) · [Report an issue](https://github.com/web-steel/plantuml-for-orca/issues)
+
+## License
+
+PlantUML for Orca is released under the [MIT License](LICENSE). Copyright © 2026 Uladzimir Markau.
+
+Bundled dependencies retain their [third-party licenses](editor/LICENSES.txt). PlantUML is installed separately and has its own license.
