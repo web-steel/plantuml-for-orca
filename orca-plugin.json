@@ -3,7 +3,7 @@
   "id": "plantuml",
   "name": "PlantUML for Orca",
   "version": "0.2.0",
-  "description": "Preview Markdown with inline PlantUML diagrams and standalone diagrams locally.",
+  "description": "Edit Markdown visually with inline PlantUML diagrams and standalone diagrams locally.",
   "engines": {
     "orca": ">=1.4.248"
   },
@@ -20,7 +20,7 @@
           ".puml",
           ".plantuml"
         ],
-        "entry": "editor/main.ts",
+        "entry": "editor/bundle.js",
         "frame": "isolated",
         "priority": "option"
       }

@@ -1,10 +1,17 @@
 # PlantUML for Orca
 
 Open a Markdown file and choose **PlantUML** beside **Source** in Orca Desktop.
-The read-only preview shows diagrams between paragraphs, headings, lists,
-tables and code samples. Use **−** and **+** to zoom, click the percentage
-to fit the diagram again, or expand **Source** to see its definition.
-Switch back to Orca's Source view to edit the file.
+Edit text directly in the Tiptap / ProseMirror editor. Use the sticky toolbar
+to format headings, text, lists, links and tables or insert a PlantUML block.
+Click a contents link to jump to a heading. Use **Source** under a diagram to
+edit its definition, **−** and **+** to zoom, and the percentage to reset.
+Save with Orca's usual shortcut. Read-only documents remain read-only.
+
+This is a custom editor. It does not expose Orca's native review tools, slash
+menu, or attachment picker. Image references show alt text and are not fetched.
+Markdown can be normalized after structural edits, especially for custom HTML,
+whitespace, reference definitions and unsupported extensions. Use Orca's Source
+view when exact syntax matters.
 
 Try [the Markdown demo](examples/demo.md) or [a standalone diagram](examples/library.puml).
 
@@ -42,18 +49,19 @@ Orca's trusted-worker profile gives this process the permissions of your
 user account. Review the code before enabling it. The worker pipes source
 to Java over stdin and returns SVG images in memory. It uses PlantUML's
 [SANDBOX profile](https://plantuml.com/security) and no rendering server.
-Markdown HTML is escaped, links are inert and external images appear as
-alt text. Only use fictional documents for tests.
+Heading links stay within the document. External links do not navigate. Only use fictional documents for tests.
 
 ## Development
 
-The editor ships with a browser bundle of markdown-it 14.3.4.
-See [third-party licenses](editor/vendor/LICENSES.txt).
-Install TypeScript and configure the local renderer before running checks.
+The browser bundle is checked in. See [third-party licenses](editor/LICENSES.txt).
+Install Node.js 24, TypeScript and Bun, then configure the local renderer.
+The build script installs pinned packages in a temporary directory, checks
+types and runs the visual editor smoke test before updating the bundle.
+Keep node_modules outside the plugin directory because Orca rejects symlinks.
 
 ```sh
 orca plugin types . --json
-tsc -p .
+npm run build
 orca plugin test . --json
 orca plugin check . --json
 orca plugin validate . --json
