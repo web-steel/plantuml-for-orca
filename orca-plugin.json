@@ -1,0 +1,29 @@
+{
+  "manifestVersion": 2,
+  "id": "plantuml",
+  "name": "PlantUML for Orca",
+  "version": "0.1.0",
+  "description": "Inspect PlantUML source blocks in Markdown and standalone files locally.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "sandboxed-ui",
+  "pluginApi": 1,
+  "contributes": {
+    "customEditors": [
+      {
+        "id": "plantuml",
+        "title": "PlantUML",
+        "extensions": [
+          ".md",
+          ".markdown",
+          ".puml",
+          ".plantuml"
+        ],
+        "entry": "editor/main.ts",
+        "frame": "isolated",
+        "priority": "option"
+      }
+    ]
+  }
+}
