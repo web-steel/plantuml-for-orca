@@ -1,13 +1,12 @@
 export const styles = `
 body {
-  margin:0; color:var(--orca-foreground); background:var(--orca-editor-surface,var(--surface));
+  margin:0; color:var(--orca-foreground); background:var(--orca-background);
   font:14px/1.7 var(--orca-font-sans, system-ui); overflow-wrap:anywhere;
-  --surface:var(--orca-background); --link:#0969da;
+  --link:#0969da;
   --line:var(--orca-border, #8885); --quiet:var(--orca-muted-foreground, #888);
   --shade:color-mix(in srgb, var(--orca-foreground) 8%, transparent);
 }
 .dark body {
-  --surface:color-mix(in srgb,var(--orca-background) 91%,var(--orca-foreground));
   --link:#58a6ff;
 }
 .ProseMirror {
