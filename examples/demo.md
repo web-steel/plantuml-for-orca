@@ -1,5 +1,10 @@
 # Reserving a book
 
+- [Reservation](#reservation)
+- [Picking up the book](#picking-up-the-book)
+
+## Reservation
+
 ```plantuml
 @startuml
 actor Reader

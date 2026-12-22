@@ -2,9 +2,15 @@
 
 Open a Markdown file and choose **PlantUML** beside **Source** in Orca Desktop.
 Edit text directly in the Tiptap / ProseMirror editor. Use the sticky toolbar
-to format headings, text, lists, links and tables or insert a PlantUML block.
+to format headings, text, lists and links or insert a PlantUML block.
+Open **More (…)** for headings 4–6, collapsible sections, code, dividers and tables.
+The document uses Orca's interface font and the editor size plus two pixels.
+Code uses the editor font. The plugin approximates the reading background
+and link colors when Orca does not expose them to custom editors.
 Click a contents link to jump to a heading. Use **Source** under a diagram to
-edit its definition, **−** and **+** to zoom, and the percentage to reset.
+edit its definition. Pinch over a diagram on a trackpad or touchscreen, use
+Ctrl+scroll, or press **−** and **+** to zoom from 25% to 500%. Click the
+percentage to reset. Ordinary scrolling still moves the document.
 Save with Orca's usual shortcut. Read-only documents remain read-only.
 
 This is a custom editor. It does not expose Orca's native review tools, slash

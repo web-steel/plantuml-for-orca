@@ -1,10 +1,51 @@
 import CodeBlock from '@tiptap/extension-code-block'
+import { closeHistory } from '@tiptap/pm/history'
+import { Selection } from '@tiptap/pm/state'
+
+type Point = { clientX:number; clientY:number }
+
+function gestures(canvas: HTMLElement, signal: AbortSignal, apply: (factor:number, point:Point) => void) {
+  // Chromium delivers trackpad pinches as Ctrl+wheel, even on macOS.
+  function wheel(event: WheelEvent) {
+    if (!event.ctrlKey || !event.deltaY) return
+    event.preventDefault()
+    event.stopPropagation()
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1
+    apply(Math.exp(-event.deltaY * unit / 100), event)
+  }
+  let distance = 0
+  function touch(event: TouchEvent) {
+    if (event.touches.length !== 2) {
+      distance = 0
+      return
+    }
+    const a = event.touches[0]
+    const b = event.touches[1]
+    if (!(a.target instanceof Node && b.target instanceof Node)
+      || !canvas.contains(a.target) || !canvas.contains(b.target)) return
+    event.preventDefault()
+    const next = Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY)
+    if (distance && next && event.type === 'touchmove') {
+      apply(next / distance, {
+        clientX:(a.clientX+b.clientX)/2, clientY:(a.clientY+b.clientY)/2,
+      })
+    }
+    distance = next
+  }
+  const events = ['touchstart','touchmove','touchend','touchcancel'] as const
+  canvas.addEventListener('wheel',wheel,{passive:false})
+  for (const name of events) canvas.addEventListener(name,touch,{passive:false})
+  signal.addEventListener('abort', () => {
+    canvas.removeEventListener('wheel',wheel)
+    for (const name of events) canvas.removeEventListener(name,touch)
+  }, {once:true})
+}
 
 // Serialize Java work so opening a long document cannot spawn dozens of JVMs.
 let queue = Promise.resolve()
 export const DiagramCode = CodeBlock.extend({
   addNodeView() {
-    return ({node}) => {
+    return ({node, editor, getPos}) => {
       const language = node.attrs.language || ''
       const contentDOM = document.createElement('code')
       const pre = document.createElement('pre')
@@ -20,13 +61,34 @@ export const DiagramCode = CodeBlock.extend({
           <button disabled aria-label="Zoom out">−</button>
           <button disabled aria-label="Fit diagram">Fit</button>
           <button disabled aria-label="Zoom in">+</button>
+          <button type="button" class="delete-diagram" aria-label="Delete diagram" title="Delete diagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6"/>
+            </svg>
+          </button>
         </header>
         <div class="canvas" contenteditable="false" role="status">Waiting…</div>
         <details><summary contenteditable="false">Source</summary></details>`
       const details = dom.querySelector('details')!
       details.append(pre)
       const canvas = dom.querySelector<HTMLElement>('.canvas')!
-      const buttons = dom.querySelectorAll('button')
+      const buttons = dom.querySelectorAll<HTMLButtonElement>('button:not(.delete-diagram)')
+      const deleteButton = dom.querySelector<HTMLButtonElement>('.delete-diagram')!
+      deleteButton.disabled = !editor.isEditable
+      deleteButton.onmousedown = event => event.preventDefault()
+      deleteButton.onclick = () => {
+        if (!editor.isEditable) return
+        const position = getPos()
+        if (typeof position !== 'number') return
+        const current = editor.state.doc.nodeAt(position)
+        if (current?.type !== node.type || current.attrs.language !== language) return
+        const transaction = editor.state.tr.delete(position, position + current.nodeSize)
+        transaction.setSelection(Selection.near(transaction.doc.resolve(transaction.mapping.map(position))))
+        editor.view.dispatch(closeHistory(transaction))
+        // ProseMirror restores editor focus without scrolling to the caret.
+        editor.view.focus()
+      }
       let controller = new AbortController()
       let timer: ReturnType<typeof setTimeout>
       let source = node.textContent
@@ -54,12 +116,22 @@ export const DiagramCode = CodeBlock.extend({
               if (signal.aborted) return
               canvas.replaceChildren(image)
               buttons.forEach(b => b.disabled = false)
-              const zoom = (next: number) => {
+              const zoom = (next: number, point?: Point) => {
+                const before = image.getBoundingClientRect()
                 scale = Math.min(5, Math.max(.25, next))
                 image.style.width = scale === 1 ? '' : Math.min(canvas.clientWidth - 36, image.naturalWidth) * scale + 'px'
                 image.style.maxWidth = scale === 1 ? '' : 'none'
                 buttons[1].textContent = scale === 1 ? 'Fit' : Math.round(scale * 100) + '%'
+                if (!point || !before.width || !before.height) return
+                // Keep the same point of the diagram under the gesture.
+                const after = image.getBoundingClientRect()
+                const x = (point.clientX - before.left) / before.width
+                const y = (point.clientY - before.top) / before.height
+                canvas.scrollLeft += after.left + x * after.width - point.clientX
+                const page = document.scrollingElement
+                if (page) page.scrollTop += after.top + y * after.height - point.clientY
               }
+              gestures(canvas,signal,(factor,point) => zoom(scale * factor,point))
               buttons[0].onclick = () => zoom(scale / 1.25)
               buttons[1].onclick = () => zoom(1)
               buttons[2].onclick = () => zoom(scale * 1.25)
